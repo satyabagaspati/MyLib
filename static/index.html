@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MyLib - Local Windows PDF Library</title>
+  <link rel="shortcut icon" type="image/x-icon" href="/static/img/mylib-logo.ico">
+  <link rel="icon" type="image/svg+xml" href="/static/img/mylib-logo.svg">
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+<div class="app-container" id="appContainer">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">
+        <img src="/static/img/mylib-logo.svg" alt="MyLib Logo" class="brand-logo-img">
+      </div>
+      <div>
+        <div class="brand-title">MyLib</div>
+        <div style="font-size: 0.72rem; color: var(--text-muted);">Local PDF Library</div>
+      </div>
+      <span class="brand-badge">WIN</span>
+    </div>
+
+    <div class="sidebar-content">
+      <!-- Main Navigation -->
+      <div>
+        <div class="sidebar-section-title">Main Navigation</div>
+        <nav class="sidebar-nav">
+          <a class="nav-item active" data-filter="all" onclick="setMainFilter('all', this)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            <span>All Ebooks</span>
+            <span class="count" id="countAll">0</span>
+          </a>
+          <a class="nav-item" data-filter="reading" onclick="setMainFilter('reading', this)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+            <span>Currently Reading</span>
+            <span class="count" id="countReading">0</span>
+          </a>
+          <a class="nav-item" data-filter="favorite" onclick="setMainFilter('favorite', this)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <span>Favorites</span>
+            <span class="count" id="countFavorite">0</span>
+          </a>
+          <a class="nav-item" data-filter="finished" onclick="setMainFilter('finished', this)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            <span>Finished</span>
+            <span class="count" id="countFinished">0</span>
+          </a>
+          <a class="nav-item" data-filter="all-notes" onclick="showAllNotesView(this)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+            <span>Annotations Hub</span>
+            <span class="count" id="countAnnotations">0</span>
+          </a>
+          <a class="nav-item" data-filter="settings" onclick="openSettingsModal('collections')">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span>Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Collections Section -->
+      <div>
+        <div class="sidebar-section-title">
+          <span>My Collections</span>
+          <div style="display:flex; gap:4px;">
+            <button class="btn btn-icon btn-sm" onclick="openSettingsModal('collections')" title="Manage / Delete Collection Folders" style="width:24px; height:24px;">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            </button>
+            <button class="btn btn-icon btn-sm" onclick="openCreateCollectionModal()" title="Create New Collection" style="width:24px; height:24px;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="sidebar-nav" id="collectionsNavList">
+          <!-- Populated via JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Sidebar Footer -->
+    <div class="sidebar-footer">
+      <div style="font-size: 0.75rem; color: var(--text-muted);">
+        <span id="footerTotalBooks">0</span> books saved
+      </div>
+      <button class="btn btn-icon btn-sm" onclick="toggleTheme()" id="themeToggleBtn" title="Switch Theme (Dark / Light)">
+        <svg id="themeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN WRAPPER -->
+  <main class="main-wrapper">
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <div class="search-box">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="globalSearchInput" class="search-input" placeholder="Search by title, author, or keyword..." oninput="handleSearch(this.value)">
+      </div>
+
+      <div class="topbar-actions">
+        <button class="btn btn-secondary btn-sm" onclick="showAllNotesView()" title="Open Annotations, Highlights & Notes Hub">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span>Annotations</span>
+        </button>
+        <button class="btn btn-secondary btn-sm" onclick="openCreateCollectionModal()" title="Create New Collection">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg>
+          <span>New Collection</span>
+        </button>
+        <button class="btn btn-primary" onclick="openUploadModal()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span>+ Add PDF Ebook</span>
+        </button>
+        <button class="btn btn-icon btn-sm" onclick="openSettingsModal()" title="Library Settings">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- CONTENT BODY: LIBRARY VIEW -->
+    <section class="content-body" id="libraryView">
+      <!-- BENTO HERO & STATS OVERVIEW -->
+      <div class="bento-overview">
+        <div class="bento-hero-card">
+          <div class="bento-eyebrow">MyLib • Local Windows</div>
+          <h1 class="bento-hero-title">Your Reading Space &amp; Library</h1>
+          <p class="bento-hero-subtitle">Organize PDF ebooks, permanent highlights, quote notes, and page bookmarks in one local studio.</p>
+          <div class="bento-hero-actions">
+            <button class="btn btn-primary" onclick="openUploadModal()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <span>+ Add PDF Ebook</span>
+            </button>
+            <button class="btn btn-secondary" onclick="showAllNotesView()">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              <span>Annotations Hub</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- STATS RIBBON (2x2 Frosted KPI Bento) -->
+        <div class="stats-ribbon">
+          <div class="stat-card">
+            <div class="stat-card-top">
+              <div class="stat-label"><span class="stat-dot" style="background:var(--accent-primary);"></span>Total Ebooks</div>
+              <div class="stat-icon-wrapper" style="background: var(--accent-light); color: var(--accent-primary);">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-0-5H20"/></svg>
+              </div>
+            </div>
+            <div class="stat-val" id="statTotalBooks">0</div>
+            <div class="stat-meter"><div class="stat-meter-fill" id="meterTotalBooks" style="width: 0%; background: var(--accent-primary);"></div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-top">
+              <div class="stat-label"><span class="stat-dot" style="background:#38bdf8;"></span>Currently Reading</div>
+              <div class="stat-icon-wrapper" style="background: rgba(56, 189, 248, 0.14); color: #38bdf8;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+              </div>
+            </div>
+            <div class="stat-val" id="statReading">0</div>
+            <div class="stat-meter"><div class="stat-meter-fill" id="meterReading" style="width: 0%; background: #38bdf8;"></div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-top">
+              <div class="stat-label"><span class="stat-dot" style="background:#fbbf24;"></span>Bookmarks</div>
+              <div class="stat-icon-wrapper" style="background: rgba(251, 191, 36, 0.14); color: #fbbf24;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+              </div>
+            </div>
+            <div class="stat-val" id="statBookmarks">0</div>
+            <div class="stat-meter"><div class="stat-meter-fill" id="meterBookmarks" style="width: 0%; background: #fbbf24;"></div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-top">
+              <div class="stat-label"><span class="stat-dot" style="background:#f472b6;"></span>Reading Notes</div>
+              <div class="stat-icon-wrapper" style="background: rgba(244, 114, 182, 0.14); color: #f472b6;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+              </div>
+            </div>
+            <div class="stat-val" id="statNotes">0</div>
+            <div class="stat-meter"><div class="stat-meter-fill" id="meterNotes" style="width: 0%; background: #f472b6;"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION TITLE & FILTER CONTROLS -->
+      <div class="section-header">
+        <div class="section-title-wrap">
+          <h2 class="section-title" id="activeSectionTitle">All Ebooks</h2>
+          <span class="section-count" id="activeSectionCount">0 books</span>
+        </div>
+
+        <div class="section-controls">
+          <label style="font-size:0.82rem; color:var(--text-muted);">Sort by:</label>
+          <select id="sortSelect" class="select-custom" onchange="handleSortChange(this.value)">
+            <option value="recent">Newest Added</option>
+            <option value="oldest">Oldest Added</option>
+            <option value="last_read">Last Read</option>
+            <option value="title">Title (A - Z)</option>
+            <option value="title_desc">Title (Z - A)</option>
+            <option value="progress">Most Progress</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- BOOKS GRID -->
+      <div class="books-grid" id="booksGrid">
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- EMPTY STATE -->
+      <div class="empty-state" id="emptyState" style="display: none;" onclick="openUploadModal()">
+        <div class="empty-state-icon">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+        </div>
+        <h3 class="empty-title">No ebooks here yet</h3>
+        <p class="empty-subtitle">Click here or drag and drop a PDF file to start reading and building your MyLib collection.</p>
+        <button class="btn btn-primary btn-sm">+ Add PDF Ebook Now</button>
+      </div>
+    </section>
+
+    <!-- CONTENT BODY: ANNOTATIONS HUB VIEW -->
+    <section class="content-body" id="allNotesView" style="display: none;">
+      <div class="section-header" style="align-items:flex-start;">
+        <div>
+          <div class="section-title-wrap">
+            <button class="btn btn-icon btn-sm" onclick="backToLibraryView()" title="Back to Library">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+            </button>
+            <h2 class="section-title">Annotations, Highlights &amp; Notes</h2>
+            <span class="section-count" id="allNotesCount">0 items</span>
+          </div>
+          <div style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;">
+            All your text highlights, reading notes, and saved page bookmarks are collected here.
+          </div>
+        </div>
+
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+          <button class="btn btn-secondary btn-sm" onclick="exportAnnotationsMarkdown()" title="Download Annotations Summary as Markdown (.md)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Export Markdown (.md)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Filter Controls: Pills, Book Selector, Search -->
+      <div class="annotations-filter-bar">
+        <div class="filter-pills" id="annotationTypeFilterPills">
+          <button class="pill-btn active" data-type="all" onclick="setAnnotationTypeFilter('all', this)">All (<span id="pillCountAll">0</span>)</button>
+          <button class="pill-btn" data-type="highlight" onclick="setAnnotationTypeFilter('highlight', this)">🖍️ Highlights (<span id="pillCountHighlights">0</span>)</button>
+          <button class="pill-btn" data-type="note" onclick="setAnnotationTypeFilter('note', this)">📝 Notes (<span id="pillCountNotes">0</span>)</button>
+          <button class="pill-btn" data-type="bookmark" onclick="setAnnotationTypeFilter('bookmark', this)">📑 Bookmarks (<span id="pillCountBookmarks">0</span>)</button>
+        </div>
+
+        <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+          <select id="annotationBookFilter" class="select-custom" onchange="handleAnnotationBookFilterChange(this.value)">
+            <option value="all">All Ebooks</option>
+            <!-- Populated via JS -->
+          </select>
+          <input type="text" id="notesSearchInput" class="form-input" style="width: 220px;" placeholder="Search quotes, notes..." oninput="handleAnnotationSearch(this.value)">
+        </div>
+      </div>
+
+      <div class="books-grid" id="allNotesGrid" style="grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));">
+        <!-- Rendered by JS -->
+      </div>
+      <div id="allNotesEmpty" class="empty-state" style="display:none;">
+        <h3 class="empty-title">No annotations saved yet</h3>
+        <p class="empty-subtitle">Open any ebook in reader mode, select text to highlight, or add notes and bookmarks.</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ==========================================================================
+     IMMERSIVE READER VIEW
+     ========================================================================== -->
+<div class="reader-container" id="readerContainer">
+  <!-- Reader Top Toolbar -->
+  <header class="reader-toolbar">
+    <div class="reader-nav-left">
+      <button class="btn btn-icon btn-sm" onclick="closeReader()" title="Back to Library (Esc)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+      </button>
+      <div class="reader-book-info">
+        <div class="reader-book-title" id="readerBookTitle">Loading Book...</div>
+        <div class="reader-book-author" id="readerBookAuthor">Author</div>
+      </div>
+    </div>
+
+    <!-- Single Unified Center Navigation -->
+    <div class="reader-nav-center">
+      <div class="page-input-wrapper">
+        <button class="btn-jump-step" onclick="readerJumpPages(-10)" title="Back 10 Pages">«</button>
+        <button class="btn-jump-step" onclick="readerPrevPage()" title="Previous Page (←)">‹</button>
+        <span style="font-size:0.8rem; color:#94a3b8; margin:0 2px;">Pg</span>
+        <input type="number" id="readerPageInput" class="page-num-input" value="1" min="1"
+               onfocus="this.select()"
+               onkeydown="if(event.key==='Enter'){ scrollToPage(this.value); this.blur(); }"
+               onchange="scrollToPage(this.value)"
+               title="Type page number and press Enter">
+        <span style="font-size:0.8rem; color:#94a3b8; margin:0 2px;">/ <span id="readerTotalPages">1</span></span>
+        <button class="btn-jump-step" onclick="readerNextPage()" title="Next Page (→)">›</button>
+        <button class="btn-jump-step" onclick="readerJumpPages(10)" title="Forward 10 Pages">»</button>
+      </div>
+
+      <input type="range" id="readerPageSlider" class="page-slider" min="1" max="1" value="1"
+             oninput="readerOnSliderDrag(this.value)"
+             onchange="scrollToPage(this.value)"
+             title="Scrub pages">
+
+      <!-- Zoom Controls on the Single Unified Bar -->
+      <div class="zoom-controls-wrapper">
+        <button class="btn-jump-step" onclick="readerZoomOut()" title="Zoom Out (−)">−</button>
+        <input type="text" id="readerZoomInput" class="zoom-text-input" value="100%"
+               title="Type zoom percentage (e.g. 125) and press Enter"
+               onfocus="this.select()"
+               onkeydown="if(event.key==='Enter'){ readerOnZoomInputSubmit(this.value); this.blur(); }"
+               onchange="readerOnZoomInputSubmit(this.value)">
+        <button class="btn-jump-step" onclick="readerZoomIn()" title="Zoom In (+)">+</button>
+        <button class="btn-jump-step btn-fit-width" onclick="readerFitWidth()" title="Fit Page to Screen Width">Fit</button>
+      </div>
+
+      <!-- Two-Page View Toggle -->
+      <button class="btn-jump-step btn-viewmode-toggle" id="btnToggleTwoPage" onclick="toggleTwoPageView()" title="Toggle View Mode: 1 Page / 2 Pages Side-by-Side (Shortcut: D)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="2" y="3" width="9" height="18" rx="1"/>
+          <rect x="13" y="3" width="9" height="18" rx="1"/>
+        </svg>
+        <span id="labelTwoPage">2 Pgs</span>
+      </button>
+    </div>
+
+    <!-- Right Actions: Annotations, Highlights, Notes, Bookmarks, Export, Windows App, Fullscreen -->
+    <div class="reader-nav-right">
+      <button class="btn btn-sm btn-toolbar-all" onclick="openReaderAllAnnotations()" title="View All Annotations for This Book">
+        <span style="font-size:0.9rem;">🌟</span>
+        <span>All</span>
+        <span class="btn-toolbar-badge" id="barAllCount" style="background:#c6f432; color:#0a0b0c;">0</span>
+      </button>
+
+      <button class="btn btn-sm btn-toolbar-highlight" onclick="openReaderHighlights()" title="Open Text Highlights (H)">
+        <span style="font-size:0.9rem;">🖍️</span>
+        <span>Highlights</span>
+        <span class="btn-toolbar-badge" id="barHighlightsCount" style="background:#eab308; color:#0f172a;">0</span>
+      </button>
+
+      <button class="btn btn-sm btn-toolbar-notes" onclick="openReaderNotes()" title="Open Book Notes (N)">
+        <span style="font-size:0.9rem;">📝</span>
+        <span>Notes</span>
+        <span class="btn-toolbar-badge" id="barNotesCount">0</span>
+      </button>
+
+      <button class="btn btn-sm btn-toolbar-bookmarks" onclick="openReaderBookmarks()" title="Open Page Bookmarks (B)">
+        <span style="font-size:0.9rem;">📑</span>
+        <span>Bookmarks</span>
+        <span class="btn-toolbar-badge" id="barBookmarksCount">0</span>
+      </button>
+
+      <button class="btn btn-secondary btn-sm" onclick="exportCurrentBookAnnotations()" title="Export Book Annotations Summary to Markdown (.md)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>Export</span>
+      </button>
+
+      <button class="btn btn-secondary btn-sm" onclick="openInExternalViewer()" title="Open with Default Windows PDF Viewer (Acrobat/SumatraPDF)">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        <span>Open App</span>
+      </button>
+
+      <button class="btn btn-icon btn-sm" id="btnToggleStar" onclick="toggleReaderBookFavorite()" title="Toggle Favorite">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      </button>
+
+      <button class="btn btn-icon btn-sm" onclick="toggleFullscreen()" title="Fullscreen (F)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Reader Body Workspace -->
+  <div class="reader-workspace">
+    <!-- Native PDF.js Viewport -->
+    <div class="reader-pdf-view" id="readerPdfView">
+      <div id="pdfViewerScrollContainer" class="pdf-scroll-container">
+        <div id="pdfLoadingSpinner" class="pdf-loading-state">
+          <div class="spinner"></div>
+          <div style="font-size:0.88rem; font-weight:600; margin-top:12px; color:#f8fafc;">Loading PDF Ebook...</div>
+        </div>
+        <div id="pdfPagesWrapper" class="pdf-pages-wrapper"></div>
+      </div>
+    </div>
+
+    <!-- Right Drawer: Annotations, Highlights, Notes, Bookmarks -->
+    <aside class="reader-drawer" id="readerDrawer">
+      <div class="drawer-tabs" style="overflow-x:auto;">
+        <div class="drawer-tab active" id="tabAll" onclick="switchDrawerTab('all')" title="All Annotations">
+          <span>🌟 All (<span id="drawerAllCount">0</span>)</span>
+        </div>
+        <div class="drawer-tab" id="tabHighlights" onclick="switchDrawerTab('highlights')" title="Text Highlights">
+          <span>🖍️ Highlights (<span id="drawerHighlightsCount">0</span>)</span>
+        </div>
+        <div class="drawer-tab" id="tabNotes" onclick="switchDrawerTab('notes')" title="Notes">
+          <span>📝 Notes (<span id="drawerNotesCount">0</span>)</span>
+        </div>
+        <div class="drawer-tab" id="tabBookmarks" onclick="switchDrawerTab('bookmarks')" title="Bookmarks">
+          <span>📑 Bookmarks (<span id="drawerBookmarksCount">0</span>)</span>
+        </div>
+        <div class="drawer-tab" id="tabInfo" onclick="switchDrawerTab('info')" title="Book Info">
+          <span>ℹ️</span>
+        </div>
+      </div>
+
+      <!-- Tab Content: All Annotations for This Book -->
+      <div class="drawer-content" id="tabContentAll" style="display:flex;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:0.85rem; font-weight:700; color:#f8fafc;">Book Annotations</span>
+          <button class="btn btn-secondary btn-sm" onclick="exportCurrentBookAnnotations()" style="padding:2px 10px; font-size:0.75rem;">
+            <span>📥 Export .md</span>
+          </button>
+        </div>
+        <div style="font-size:0.75rem; color:#94a3b8;">
+          Tip: Select text directly on any page to highlight it or turn it into a quote note!
+        </div>
+        <div style="display:flex; flex-direction:column; gap:0.6rem;" id="drawerAllAnnotationsList">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <!-- Tab Content: Highlights -->
+      <div class="drawer-content" id="tabContentHighlights" style="display:none;">
+        <div style="font-size:0.84rem; font-weight:600; color:#f8fafc; display:flex; justify-content:space-between; align-items:center;">
+          <span>Text Highlights</span>
+          <span class="bookmark-page-badge" id="badgeCurrentPageHighlight">Page 1</span>
+        </div>
+        <div style="font-size:0.75rem; color:#94a3b8; background:rgba(234, 179, 8, 0.1); border:1px solid rgba(234, 179, 8, 0.3); border-radius:10px; padding:7px 9px;">
+          🖍️ <strong>How to Highlight:</strong> Select any text on a PDF page, then pick a highlighter color from the floating toolbar.
+        </div>
+        <div style="display:flex; flex-direction:column; gap:0.6rem;" id="drawerHighlightsList">
+          <!-- Highlights rendered by JS -->
+        </div>
+      </div>
+
+      <!-- Tab Content: Bookmarks -->
+      <div class="drawer-content" id="tabContentBookmarks" style="display:none;">
+        <div class="drawer-action-card">
+          <div style="font-size:0.84rem; font-weight:600; color:#f8fafc; display:flex; justify-content:space-between; align-items:center;">
+            <span>Add Page Bookmark</span>
+            <span class="bookmark-page-badge" id="badgeCurrentPageBookmark">Page 1</span>
+          </div>
+          <input type="text" id="inputBookmarkTitle" class="form-input" placeholder="Bookmark title (e.g. Chapter 2 Key Point)" style="font-size:0.85rem;">
+          <button class="btn btn-primary btn-sm" onclick="saveCurrentBookmark()" style="width:100%;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>Bookmark This Page</span>
+          </button>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:0.6rem;" id="drawerBookmarksList">
+          <!-- Bookmarks rendered by JS -->
+        </div>
+      </div>
+
+      <!-- Tab Content: Notes -->
+      <div class="drawer-content" id="tabContentNotes" style="display:none;">
+        <div class="drawer-action-card">
+          <div style="font-size:0.84rem; font-weight:600; color:#f8fafc; display:flex; justify-content:space-between; align-items:center;">
+            <span>New Note</span>
+            <label style="font-size:0.75rem; color:#94a3b8; display:flex; align-items:center; gap:4px; cursor:pointer;">
+              <input type="checkbox" id="checkNoteLinkPage" checked>
+              <span>Link Page <span id="noteCurrentPageLabel">1</span></span>
+            </label>
+          </div>
+          <input type="text" id="inputNoteTitle" class="form-input" placeholder="Note title (optional)" style="font-size:0.85rem;">
+          <textarea id="inputNoteContent" class="form-textarea" placeholder="Write your note, idea, quote, or summary..." style="min-height:80px; font-size:0.85rem;"></textarea>
+
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <select id="selectNoteTag" class="form-select" style="padding:0.3rem 0.6rem; font-size:0.8rem; width:130px;">
+              <option value="Note">Note</option>
+              <option value="Quote">Quote</option>
+              <option value="Idea">Idea</option>
+              <option value="Key Point">Key Point</option>
+              <option value="Summary">Summary</option>
+            </select>
+            <div class="color-swatches" id="noteColorSwatches">
+              <div class="color-swatch active" style="background-color: #fef08a;" onclick="selectNoteColor('#fef08a', this)" title="Yellow Highlighter"></div>
+              <div class="color-swatch" style="background-color: #bbf7d0;" onclick="selectNoteColor('#bbf7d0', this)" title="Mint Green"></div>
+              <div class="color-swatch" style="background-color: #bae6fd;" onclick="selectNoteColor('#bae6fd', this)" title="Sky Blue"></div>
+              <div class="color-swatch" style="background-color: #fbcfe8;" onclick="selectNoteColor('#fbcfe8', this)" title="Pastel Pink"></div>
+              <div class="color-swatch" style="background-color: #fed7aa;" onclick="selectNoteColor('#fed7aa', this)" title="Pastel Orange"></div>
+              <div class="color-swatch" style="background-color: #e9d5ff;" onclick="selectNoteColor('#e9d5ff', this)" title="Lavender"></div>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-primary btn-sm" id="btnSubmitNote" onclick="saveCurrentNote()" style="flex:1;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Save Note</span>
+            </button>
+            <button class="btn btn-secondary btn-sm" id="btnCancelEditNote" onclick="cancelEditNote()" style="display:none; padding:4px 10px;">
+              Cancel
+            </button>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.75rem; color:#94a3b8;">
+          <span>Filter Notes:</span>
+          <select id="selectNotePageFilter" class="form-select" style="padding:2px 8px; font-size:0.75rem;" onchange="renderDrawerNotes()">
+            <option value="all">All Book Notes</option>
+            <option value="current">Current Page Only</option>
+          </select>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:0.6rem;" id="drawerNotesList">
+          <!-- Notes rendered by JS -->
+        </div>
+      </div>
+
+      <!-- Tab Content: Book Info -->
+      <div class="drawer-content" id="tabContentInfo" style="display:none;">
+        <div class="drawer-action-card">
+          <div style="font-size:0.9rem; font-weight:700; color:#f8fafc;" id="infoTitle">-</div>
+          <div style="font-size:0.8rem; color:#94a3b8;" id="infoAuthor">-</div>
+          <div style="margin-top:0.5rem; font-size:0.78rem; display:flex; flex-direction:column; gap:4px; color:#cbd5e1;">
+            <div>📄 Total Pages: <strong id="infoTotalPages">-</strong></div>
+            <div>💾 File Size: <strong id="infoFileSize">-</strong></div>
+            <div>📂 File Name: <span id="infoFileName" style="word-break:break-all; font-family:monospace; font-size:0.72rem;">-</span></div>
+          </div>
+        </div>
+
+        <div class="drawer-action-card">
+          <div style="font-size:0.85rem; font-weight:600; color:#f8fafc; margin-bottom:4px;">Book Collections</div>
+          <div id="infoCollectionsList" style="display:flex; flex-wrap:wrap; gap:4px;">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <div class="drawer-action-card">
+          <div style="font-size:0.85rem; font-weight:600; color:#f8fafc;">Reading Status</div>
+          <p style="font-size:0.78rem; color:#94a3b8;">Mark this book as finished once you have completed reading it.</p>
+          <button class="btn btn-secondary btn-sm" id="btnToggleFinished" onclick="toggleBookFinished()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            <span id="labelToggleFinished">Mark as Finished</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- ==========================================================================
+     MODALS
+     ========================================================================== -->
+<!-- Upload Ebook Modal -->
+<div class="modal-overlay" id="uploadModal">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <h3 class="modal-title">Add PDF Ebook</h3>
+      <button class="btn btn-icon btn-sm" onclick="closeModal('uploadModal')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="dropzone" id="uploadDropzone" onclick="document.getElementById('pdfFileInput').click()">
+        <svg class="dropzone-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+        <div style="font-weight:600; margin-bottom:4px;" id="dropzoneLabel">Click or Drag &amp; Drop a PDF file here</div>
+        <div style="font-size:0.8rem; color:var(--text-muted);">Supports PDF ebooks up to 500MB</div>
+        <input type="file" id="pdfFileInput" accept="application/pdf" style="display:none;" onchange="handleFileSelected(this.files[0])">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Book Title (Auto-extracted from PDF or custom)</label>
+        <input type="text" id="uploadCustomTitle" class="form-input" placeholder="Enter book title...">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Author</label>
+        <input type="text" id="uploadCustomAuthor" class="form-input" placeholder="Enter author name...">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Add to Collections (Optional)</label>
+        <div id="uploadCollectionsCheckboxes" style="display:flex; flex-direction:column; gap:6px; max-height:120px; overflow-y:auto; padding:6px; border:1px solid var(--border-color); border-radius:var(--radius-sm);">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Upload Progress -->
+      <div id="uploadProgressContainer" style="display:none;">
+        <div style="display:flex; justify-content:space-between; font-size:0.78rem; margin-bottom:4px;">
+          <span>Uploading and processing PDF...</span>
+          <span id="uploadProgressPercent">0%</span>
+        </div>
+        <div class="progress-bar-track">
+          <div id="uploadProgressBar" class="progress-bar-fill" style="width: 0%;"></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('uploadModal')">Cancel</button>
+      <button class="btn btn-primary" id="btnSubmitUpload" onclick="submitUpload()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+        <span>Save Ebook</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Collection Modal (Create / Edit) -->
+<div class="modal-overlay" id="collectionModal">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <h3 class="modal-title" id="collectionModalTitle">Create New Collection</h3>
+      <button class="btn btn-icon btn-sm" onclick="closeModal('collectionModal')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="collectionEditId" value="">
+      <div class="form-group">
+        <label class="form-label">Collection Name</label>
+        <input type="text" id="collectionNameInput" class="form-input" placeholder="e.g. Python Programming, Sci-Fi Novels...">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Short Description</label>
+        <input type="text" id="collectionDescInput" class="form-input" placeholder="Brief description of this collection...">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Select Tag Color</label>
+        <div class="color-swatches" id="collectionColorSwatches">
+          <div class="color-swatch active" style="background-color: #3b82f6;" onclick="selectCollectionColor('#3b82f6', this)"></div>
+          <div class="color-swatch" style="background-color: #10b981;" onclick="selectCollectionColor('#10b981', this)"></div>
+          <div class="color-swatch" style="background-color: #8b5cf6;" onclick="selectCollectionColor('#8b5cf6', this)"></div>
+          <div class="color-swatch" style="background-color: #f59e0b;" onclick="selectCollectionColor('#f59e0b', this)"></div>
+          <div class="color-swatch" style="background-color: #ec4899;" onclick="selectCollectionColor('#ec4899', this)"></div>
+          <div class="color-swatch" style="background-color: #ef4444;" onclick="selectCollectionColor('#ef4444', this)"></div>
+          <div class="color-swatch" style="background-color: #06b6d4;" onclick="selectCollectionColor('#06b6d4', this)"></div>
+          <div class="color-swatch" style="background-color: #64748b;" onclick="selectCollectionColor('#64748b', this)"></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('collectionModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="submitCollection()">Save Collection</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Book Modal -->
+<div class="modal-overlay" id="editBookModal">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <h3 class="modal-title">Edit Ebook Info</h3>
+      <button class="btn btn-icon btn-sm" onclick="closeModal('editBookModal')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="editBookId">
+      <div class="form-group">
+        <label class="form-label">Book Title</label>
+        <input type="text" id="editBookTitle" class="form-input">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Author</label>
+        <input type="text" id="editBookAuthor" class="form-input">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Collections</label>
+        <div id="editBookCollectionsCheckboxes" style="display:flex; flex-direction:column; gap:6px; max-height:120px; overflow-y:auto; padding:6px; border:1px solid var(--border-color); border-radius:var(--radius-sm);">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Cover Accent Color</label>
+        <div class="color-swatches" id="editBookColorSwatches">
+          <div class="color-swatch" style="background-color: #2563eb;" onclick="selectEditBookColor('#2563eb', this)"></div>
+          <div class="color-swatch" style="background-color: #7c3aed;" onclick="selectEditBookColor('#7c3aed', this)"></div>
+          <div class="color-swatch" style="background-color: #db2777;" onclick="selectEditBookColor('#db2777', this)"></div>
+          <div class="color-swatch" style="background-color: #059669;" onclick="selectEditBookColor('#059669', this)"></div>
+          <div class="color-swatch" style="background-color: #d97706;" onclick="selectEditBookColor('#d97706', this)"></div>
+          <div class="color-swatch" style="background-color: #475569;" onclick="selectEditBookColor('#475569', this)"></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer" style="justify-content: space-between;">
+      <button class="btn btn-secondary" style="color:var(--danger);" onclick="deleteCurrentEditBook()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+        <span>Delete Book</span>
+      </button>
+      <div style="display:flex; gap:0.5rem;">
+        <button class="btn btn-secondary" onclick="closeModal('editBookModal')">Cancel</button>
+        <button class="btn btn-primary" onclick="submitEditBook()">Save Changes</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Settings Modal -->
+<div class="modal-overlay" id="settingsModal">
+  <div class="modal-dialog" style="width: 580px;">
+    <div class="modal-header">
+      <div style="display:flex; align-items:center; gap:0.6rem;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <h3 class="modal-title">Library Settings</h3>
+      </div>
+      <button class="btn btn-icon btn-sm" onclick="closeModal('settingsModal')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <div style="display:flex; border-bottom:1px solid var(--border-color); background:var(--bg-primary);">
+      <div class="drawer-tab active" id="tabSettingsCollections" onclick="switchSettingsTab('collections')">
+        🗂️ Manage Collections
+      </div>
+      <div class="drawer-tab" id="tabSettingsStorage" onclick="switchSettingsTab('storage')">
+        📂 Storage &amp; Folders
+      </div>
+    </div>
+
+    <!-- Tab 1: Manage Collections -->
+    <div class="modal-body" id="settingsTabContentCollections">
+      <div style="background:var(--accent-light); border:1px solid var(--accent-border); border-radius:var(--radius-md); padding:0.75rem 1rem; font-size:0.82rem; color:var(--text-primary); line-height:1.4;">
+        ℹ️ <strong>Note:</strong> Deleting a collection folder <em>ONLY</em> removes the category grouping. All your PDF files and ebooks remain <strong>safely stored</strong> in your library.
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:0.25rem;">
+        <span style="font-size:0.85rem; font-weight:700;">Collection Folders</span>
+        <button class="btn btn-primary btn-sm" onclick="openCreateCollectionModal()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span>+ New Collection</span>
+        </button>
+      </div>
+
+      <div id="settingsCollectionsList" style="display:flex; flex-direction:column; gap:0.6rem; max-height:260px; overflow-y:auto; padding-right:4px;">
+        <!-- Populated via JS -->
+      </div>
+    </div>
+
+    <!-- Tab 2: Local Storage & Files -->
+    <div class="modal-body" id="settingsTabContentStorage" style="display:none;">
+      <div class="settings-section-card">
+        <div style="font-weight:700; font-size:0.9rem;">📂 PDF Ebooks Folder</div>
+        <p style="font-size:0.8rem; color:var(--text-muted);">All uploaded PDF files are stored locally on your machine and can be accessed directly via File Explorer.</p>
+        <div style="font-family:monospace; font-size:0.75rem; background:var(--bg-secondary); padding:0.5rem; border-radius:var(--radius-sm); border:1px solid var(--border-color); word-break:break-all;" id="settingsStoragePath">
+          storage/ebooks
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="openStorageFolder('ebooks')" style="align-self:flex-start;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          <span>Open Ebooks Folder in Explorer</span>
+        </button>
+      </div>
+
+      <div class="settings-section-card">
+        <div style="font-weight:700; font-size:0.9rem;">💾 Local Database (SQLite)</div>
+        <p style="font-size:0.8rem; color:var(--text-muted);">Local database storing bookmarks, notes, highlights, and reading progress.</p>
+        <div style="font-family:monospace; font-size:0.75rem; background:var(--bg-secondary); padding:0.5rem; border-radius:var(--radius-sm); border:1px solid var(--border-color);">
+          storage/database.db
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="openStorageFolder('storage')" style="align-self:flex-start;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+          <span>Open Library Storage Folder</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('settingsModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Floating Text Selection Tooltip (Highlight & Quote Note) -->
+<div id="textSelectionTooltip" class="selection-tooltip" onmousedown="event.preventDefault()">
+  <span style="font-size:0.75rem; color:#94a3b8; font-weight:600;">Highlight:</span>
+  <button class="tooltip-color-btn" style="background:#fef08a;" onclick="applyHighlightFromSelection('#fef08a')" title="Yellow Highlight"></button>
+  <button class="tooltip-color-btn" style="background:#bbf7d0;" onclick="applyHighlightFromSelection('#bbf7d0')" title="Green Highlight"></button>
+  <button class="tooltip-color-btn" style="background:#bae6fd;" onclick="applyHighlightFromSelection('#bae6fd')" title="Sky Blue Highlight"></button>
+  <button class="tooltip-color-btn" style="background:#fbcfe8;" onclick="applyHighlightFromSelection('#fbcfe8')" title="Pastel Pink Highlight"></button>
+  <button class="tooltip-color-btn" style="background:#fed7aa;" onclick="applyHighlightFromSelection('#fed7aa')" title="Orange Highlight"></button>
+  <div class="tooltip-divider"></div>
+  <button class="btn btn-sm" style="padding:3px 9px; font-size:0.75rem; background:#ec4899; color:white; border:none; border-radius:9999px; cursor:pointer; font-weight:600;" onclick="createNoteFromSelection()" title="Highlight in Pastel Pink & Save as Quote Note">
+    🌸 Quote Note
+  </button>
+  <button class="btn btn-sm" style="padding:2px 6px; font-size:0.75rem; background:transparent; color:#94a3b8; border:none; cursor:pointer;" onclick="hideSelectionTooltip()">
+    ✕
+  </button>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Scripts -->
+<script src="/static/js/app.js"></script>
+<script src="/static/js/pdf.min.js"></script>
+<script src="/static/js/reader.js"></script>
+</body>
+</html>
